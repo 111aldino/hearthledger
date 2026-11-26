@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearthLedger — Household Budget</title>
+<meta name="description" content="HearthLedger is a household budget planner: track income and spending, set category budgets, plan savings goals and keep recurring bills on time.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M16 3 4 13v16h9V19h6v10h9V13z" fill="#e8a87c"/><path d="M16 3 4 13l2.2 2.4L16 7.6l9.8 7.8L28 13z" fill="#f4c9a8"/></svg>
+      </span>
+      <div>
+        <p class="brand-name">HearthLedger</p>
+        <p class="brand-sub">Household budget</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-route="dashboard"><span class="nav-ico">▦</span>Dashboard</a>
+      <a href="#/transactions" data-route="transactions"><span class="nav-ico">⇄</span>Transactions</a>
+      <a href="#/budgets" data-route="budgets"><span class="nav-ico">◔</span>Budgets</a>
+      <a href="#/goals" data-route="goals"><span class="nav-ico">◎</span>Savings goals</a>
+      <a href="#/bills" data-route="bills"><span class="nav-ico">▤</span>Bills</a>
+      <a href="#/reports" data-route="reports"><span class="nav-ico">▥</span>Reports</a>
+    </nav>
+    <div class="side-card">
+      <p class="side-card-title">This month at a glance</p>
+      <div id="side-summary"></div>
+    </div>
+    <p class="side-foot">Your figures stay in this browser (local storage). No account, no tracking.</p>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-subtitle" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <label class="month-picker">Month
+          <select id="month-select" aria-label="Choose month"></select>
+        </label>
+        <button id="quick-add" class="btn btn-primary" type="button">+ Add transaction</button>
+      </div>
+    </header>
+    <div id="view"></div>
+    <footer class="foot">
+      <p>HearthLedger — a calm ledger for the household hearth. Figures are examples you can edit; everything you change is saved on this device.</p>
+    </footer>
+  </main>
+</div>
+
+<dialog id="tx-dialog">
+  <form id="tx-form" method="dialog">
+    <h2 id="tx-form-title">Add transaction</h2>
+    <input type="hidden" id="tx-id">
+    <div class="form-grid">
+      <label>Type
+        <select id="tx-type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </label>
+      <label>Amount ($)
+        <input id="tx-amount" type="number" min="0.01" step="0.01" required>
+      </label>
+      <label>Date
+        <input id="tx-date" type="date" required>
+      </label>
+      <label>Category
+        <select id="tx-category"></select>
+      </label>
+      <label class="wide">Description
+        <input id="tx-desc" type="text" maxlength="80" required placeholder="e.g. Weekly groceries">
+      </label>
+      <label>Paid by
+        <select id="tx-member"></select>
+      </label>
+      <label>Method
+        <select id="tx-method">
+          <option>Card</option><option>Bank transfer</option><option>Cash</option><option>Direct debit</option>
+        </select>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="tx-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save transaction</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="goal-dialog">
+  <form id="goal-form" method="dialog">
+    <h2 id="goal-form-title">Add savings goal</h2>
+    <input type="hidden" id="goal-id">
+    <div class="form-grid">
+      <label class="wide">Goal name
+        <input id="goal-name" type="text" maxlength="60" required placeholder="e.g. Emergency fund">
+      </label>
+      <label>Target ($)
+        <input id="goal-target" type="number" min="1" step="1" required>
+      </label>
+      <label>Already saved ($)
+        <input id="goal-saved" type="number" min="0" step="1" value="0">
+      </label>
+      <label>Monthly contribution ($)
+        <input id="goal-monthly" type="number" min="0" step="1" value="100">
+      </label>
+      <label>Target date
+        <input id="goal-date" type="date">
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="goal-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save goal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="bill-dialog">
+  <form id="bill-form" method="dialog">
+    <h2 id="bill-form-title">Add recurring bill</h2>
+    <input type="hidden" id="bill-id">
+    <div class="form-grid">
+      <label class="wide">Bill name
+        <input id="bill-name" type="text" maxlength="60" required placeholder="e.g. Electricity">
+      </label>
+      <label>Amount ($)
+        <input id="bill-amount" type="number" min="0.01" step="0.01" required>
+      </label>
+      <label>Due day of month
+        <input id="bill-day" type="number" min="1" max="31" value="1" required>
+      </label>
+      <label>Category
+        <select id="bill-category"></select>
+      </label>
+      <label>Frequency
+        <select id="bill-freq">
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="bill-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save bill</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
